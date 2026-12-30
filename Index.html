@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Roplong AI Studio</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/@fal-ai/client@latest/dist/index.umd.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: #111318;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  margin: 0;
+}
+
+.chat-area {
+  height: calc(100dvh - 190px);
+  overflow-y: auto;
+}
+
+.ai-msg {
+  max-width: 95%;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.user-msg {
+  background: #292d36;
+  border-radius: 18px;
+  max-width: 85%;
+  padding: 12px 15px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.input-box {
+  background: #222630;
+  border: 1px solid #383e4b;
+  border-radius: 24px;
+}
+
+textarea {
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  color: white;
+  font-size: 15px;
+}
+
+.send-btn {
+  background: #10b981;
+  color: white;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.send-btn:disabled {
+  opacity: .4;
+}
+
+select {
+  background: #222630;
+  color: white;
+  border: 1px solid #383e4b;
+  padding: 9px;
+  border-radius: 10px;
+}
+
+.media {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 14px;
+  margin-top: 12px;
+}
+
+.download {
+  display: inline-block;
+  color: #10b981;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.brand {
+  color: #10b981;
+  letter-spacing: 1px;
+}
+
+</style>
+</head>
+
+<body class="flex flex-col h-screen">
+
+<!-- HEADER -->
+
+<header class="flex justify-between items-center px-4 py-4 border-b border-gray-800">
+
+  <div class="flex items-center gap-3">
+
+    <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center font-bold text-black">
+      R
+    </div>
+
+    <div>
+      <h1 class="font-bold text-sm brand">
+        ROPLONG AI STUDIO
+      </h1>
+
+      <p class="text-xs text-gray-400">
+        Create. Imagine. Animate.
+      </p>
+    </div>
+
+  </div>
+
+  <button onclick="clearChat()" class="text-sm text-gray-400">
+    Clear
+  </button>
+
+</header>
+
+
+<!-- CHAT AREA -->
+
+<main id="chat" class="chat-area px-4 py-6 space-y-6">
+
+  <div class="ai-msg">
+
+    <h2 class="text-xl font-bold mb-2">
+      Welcome to Roplong AI Studio!
+    </h2>
+
+    <p class="text-gray-400">
+      Your creative space for AI images and cinematic videos.
+    </p>
+
+    <div class="mt-5 space-y-3">
+
+      <div class="bg-gray-800 p-3 rounded-xl">
+        <p class="font-semibold">🎨 AI Image Generator</p>
+        <p class="text-xs text-gray-400">
+          Describe an image and let AI create it.
+        </p>
+      </div>
+
+      <div class="bg-gray-800 p-3 rounded-xl">
+        <p class="font-semibold">🎬 AI Video Generator</p>
+        <p class="text-xs text-gray-400">
+          Upload an image and describe how you want it animated.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</main>
+
+
+<!-- INPUT AREA -->
+
+<footer class="px-3 pt-3 pb-5 border-t border-gray-800">
+
+  <!-- DURATION -->
+
+  <div class="flex justify-between items-center mb-3">
+
+    <span class="text-xs text-gray-400">
+      Video duration
+    </span>
+
+    <select id="duration">
+
+      <option value="5">5 Seconds</option>
+
+      <option value="10" selected>10 Seconds</option>
+
+    </select>
+
+  </div>
+
+
+  <!-- MESSAGE BOX -->
+
+  <div class="input-box flex items-end gap-2 p-2 pl-3">
+
+    <!-- IMAGE UPLOAD -->
+
+    <label class="text-gray-400 p-2 cursor-pointer">
+
+      <input
+        type="file"
+        id="file"
+        accept="image/png,image/jpeg,image/webp"
+        hidden
+        onchange="handleFile(event)"
+      >
+
+      <svg width="22" height="22" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2">
+
+        <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+
+      </svg>
+
+    </label>
+
+
+    <!-- TEXT INPUT -->
+
+    <textarea
+      id="message"
+      rows="1"
+      placeholder="Message Roplong AI Studio..."
+      class="flex-1 py-2 max-h-28"
+      oninput="resizeInput(this)"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+    ></textarea>
+
+
+    <!-- SEND -->
+
+    <button
+      id="send"
+      onclick="sendMessage()"
+      class="send-btn"
+    >
+
+      <svg width="17" height="17" viewBox="0 0 24 24"
+        fill="currentColor">
+
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+
+      </svg>
+
+    </button>
+
+  </div>
+
+
+  <!-- IMAGE PREVIEW -->
+
+  <div id="preview" class="hidden mt-3">
+
+    <div class="relative inline-block">
+
+      <img
+        id="previewImage"
+        class="h-20 rounded-xl"
+        alt="Uploaded image"
+      >
+
+      <button
+        onclick="removeImage()"
+        class="absolute -top-2 -right-2 bg-red-500 rounded-full w-6 h-6"
+      >
+        ×
+      </button>
+
+    </div>
+
+  </div>
+
+  <p class="text-center text-xs text-gray-600 mt-3">
+    Powered by Roplong AI Studio
+  </p>
+
+</footer>
+
+
+<script>
+
+// ==================================
+// ROPLONG AI STUDIO
+// ==================================
+
+let selectedFile = null;
+let generating = false;
+
+
+// BACKEND CONNECTION
+// Add your secure backend proxy URL here.
+// GitHub Pages cannot provide this API route itself.
+
+const FAL_PROXY_URL =
+"https://YOUR-BACKEND-DOMAIN/api/fal/proxy";
+
+
+// INITIALIZE AI
+
+function getFal() {
+
+  if (FAL_PROXY_URL.includes("YOUR-BACKEND-DOMAIN")) {
+
+    addAI(
+      "AI generation is not connected yet. Your secure backend needs to be configured first."
+    );
+
+    return null;
+  }
+
+  fal.config({
+    proxyUrl: FAL_PROXY_URL
+  });
+
+  return fal;
+}
+
+
+// RESIZE INPUT
+
+function resizeInput(el) {
+
+  el.style.height = "auto";
+
+  el.style.height =
+    Math.min(el.scrollHeight, 110) + "px";
+}
+
+
+// UPLOAD IMAGE
+
+function handleFile(event) {
+
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+
+    addAI("Please upload a JPG, PNG or WEBP image.");
+
+    event.target.value = "";
+
+    return;
+  }
+
+  selectedFile = file;
+
+  document.getElementById("previewImage").src =
+    URL.createObjectURL(file);
+
+  document.getElementById("preview").classList.remove("hidden");
+
+}
+
+
+// REMOVE IMAGE
+
+function removeImage() {
+
+  selectedFile = null;
+
+  document.getElementById("file").value = "";
+
+  document.getElementById("preview").classList.add("hidden");
+
+}
+
+
+// ADD USER MESSAGE
+
+function addUser(text, file) {
+
+  const chat = document.getElementById("chat");
+
+  const wrapper = document.createElement("div");
+
+  wrapper.className = "flex justify-end";
+
+  const box = document.createElement("div");
+
+  box.className = "user-msg";
+
+  const p = document.createElement("p");
+
+  p.textContent = text;
+
+  box.appendChild(p);
+
+  if (file) {
+
+    const img = document.createElement("img");
+
+    img.src = URL.createObjectURL(file);
+
+    img.className = "mt-2 max-h-36 rounded-xl";
+
+    box.appendChild(img);
+
+  }
+
+  wrapper.appendChild(box);
+
+  chat.appendChild(wrapper);
+
+  chat.scrollTop = chat.scrollHeight;
+
+}
+
+
+// ADD AI MESSAGE
+
+function addAI(text) {
+
+  const chat = document.getElementById("chat");
+
+  const div = document.createElement("div");
+
+  div.className = "ai-msg";
+
+  div.textContent = text;
+
+  chat.appendChild(div);
+
+  chat.scrollTop = chat.scrollHeight;
+
+  return div;
+
+}
+
+
+// CLEAR CHAT
+
+function clearChat() {
+
+  document.getElementById("chat").innerHTML = "";
+
+  addAI("Welcome back to Roplong AI Studio! What would you like to create today?");
+
+}
+
+
+// DOWNLOAD
+
+function addDownload(parent, url, filename) {
+
+  const a = document.createElement("a");
+
+  a.href = url;
+
+  a.target = "_blank";
+
+  a.rel = "noopener";
+
+  a.download = filename;
+
+  a.textContent = "Download " + filename;
+
+  a.className = "download";
+
+  parent.appendChild(a);
+
+}
+
+
+// IMAGE TO VIDEO
+
+async function generateVideo(client, file, prompt, box) {
+
+  box.textContent =
+    "Uploading image and generating your cinematic video...";
+
+  const imageUrl = await client.storage.upload(file);
+
+  const duration =
+    document.getElementById("duration").value;
+
+  const result = await client.subscribe(
+    "fal-ai/kling-video/v2.5-turbo/standard/image-to-video",
+    {
+      input: {
+
+        prompt: prompt,
+
+        image_url: imageUrl,
+
+        duration: duration
+
+      }
+    }
+  );
+
+  const videoUrl = result.data.video.url;
+
+  box.textContent = "Your video is ready!";
+
+  const video = document.createElement("video");
+
+  video.src = videoUrl;
+
+  video.controls = true;
+
+  video.playsInline = true;
+
+  video.className = "media";
+
+  box.appendChild(video);
+
+  addDownload(box, videoUrl, "Roplong-Video.mp4");
+
+}
+
+
+// TEXT TO IMAGE
+
+async function generateImage(client, prompt, box) {
+
+  box.textContent = "Creating your AI image...";
+
+  const result = await client.subscribe(
+    "fal-ai/flux/dev",
+    {
+      input: {
+
+        prompt: prompt,
+
+        image_size: "landscape_16_9",
+
+        num_images: 1
+
+      }
+    }
+  );
+
+  const imageUrl = result.data.images[0].url;
+
+  box.textContent = "Your image is ready!";
+
+  const img = document.createElement("img");
+
+  img.src = imageUrl;
+
+  img.className = "media";
+
+  img.alt = "AI generated image";
+
+  box.appendChild(img);
+
+  addDownload(box, imageUrl, "Roplong-Image.png");
+
+}
+
+
+// SEND MESSAGE
+
+async function sendMessage() {
+
+  if (generating) return;
+
+  const input = document.getElementById("message");
+
+  const prompt = input.value.trim();
+
+  if (!prompt && !selectedFile) return;
+
+  const client = getFal();
+
+  if (!client) return;
+
+  const file = selectedFile;
+
+  addUser(
+    prompt || "Create a video from my uploaded image",
+    file
+  );
+
+  input.value = "";
+
+  input.style.height = "auto";
+
+  removeImage();
+
+  const box = addAI("Preparing your creation...");
+
+  generating = true;
+
+  document.getElementById("send").disabled = true;
+
+  try {
+
+    if (file) {
+
+      await generateVideo(
+        client,
+        file,
+        prompt || "Create gentle natural cinematic movement.",
+        box
+      );
+
+    } else {
+
+      await generateImage(
+        client,
+        prompt,
+        box
+      );
+
+    }
+
+  } catch (error) {
+
+    console.error(error);
+
+    box.textContent =
+      "Sorry, generation failed: " +
+      (error.message || "Please try again.");
+
+  } finally {
+
+    generating = false;
+
+    document.getElementById("send").disabled = false;
+
+    document.getElementById("chat").scrollTop =
+      document.getElementById("chat").scrollHeight;
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
